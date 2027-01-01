@@ -13,8 +13,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Extract project
-        run: |
-          unzip WristKey_GitHub.zip -d /tmp/wristkey
+        run: unzip WristKey_GitHub.zip -d /tmp/wristkey
 
       - name: Install XcodeGen
         run: brew install xcodegen
@@ -23,11 +22,26 @@ jobs:
         working-directory: /tmp/wristkey/WristKey_GitHub
         run: xcodegen generate
 
-      - name: Build watchOS app
+      - name: Build app
         working-directory: /tmp/wristkey/WristKey_GitHub
         run: |
           xcodebuild \
             -project WristKey.xcodeproj \
             -scheme WristKeyWatch \
             -destination 'generic/platform=watchOS Simulator' \
+            -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO build
+
+      - name: Package app
+        run: |
+          cd /tmp/wristkey/WristKey_GitHub
+          ditto -c -k --sequesterRsrc --keepParent \
+            build/Build/Products/Debug-watchsimulator/WristKeyWatch.app \
+            WristKeyWatch-Simulator.zip
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WristKeyWatch-Simulator
+          path: /tmp/wristkey/WristKey_GitHub/WristKeyWatch-Simulator.zip
+
