@@ -1,0 +1,33 @@
+
+name: Build WristKey
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract project
+        run: |
+          unzip WristKey_GitHub.zip -d /tmp/wristkey
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate project
+        working-directory: /tmp/wristkey/WristKey_GitHub
+        run: xcodegen generate
+
+      - name: Build watchOS app
+        working-directory: /tmp/wristkey/WristKey_GitHub
+        run: |
+          xcodebuild \
+            -project WristKey.xcodeproj \
+            -scheme WristKeyWatch \
+            -destination 'generic/platform=watchOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build
